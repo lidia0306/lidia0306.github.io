@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nina bonita</title>
+<meta name="claude:search" content="Catálogo de la tienda Nina bonita: ropa, fragancias, electrodomésticos, herramientas y maquinaria, con precio en guaraníes, marca y etiqueta de disponibilidad. Se filtra por categoría, se busca por nombre o marca, se abre la ficha con galería de fotos y se pide por WhatsApp. Estilo de vitrina de tienda en tonos frambuesa y rosa.">
+<meta name="theme-color" content="#b0174f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday shop, warm and friendly, quick to order from a phone
+   IDEA a shop window: an awning over a shelf, then price tags on each item
+   PICTURE illustrated shelf scene (clothes on hangers, blender, fan, pot) under a striped awning
+   COLOUR raspberry #b0174f dominant, blush #ffe3ec support, WhatsApp green #1f9d55 only for the order action
+   TYPE Outfit 800 display + Nunito Sans text
+   LAYOUT laptop: awning band with name left and scene right, sticky filters, 4-column grid; phone: name, scene, filters, 2 columns, full-screen product sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170a10);--ink:light-dark(#2a0f1b,#fbe9ef);--soft:light-dark(#7a5563,#c9a3b2);--rasp:light-dark(#b0174f,#ff5d8f);--blush:light-dark(#ffe3ec,#2c121d);--card:light-dark(#ffffff,#21101a);--line:light-dark(#f2cbd8,#43202f);--wa:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+img{max-width:100%;display:block}
+button,input{font:inherit}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.awn{height:34px;background:repeating-linear-gradient(90deg,var(--rasp) 0 44px,var(--blush) 44px 88px);-webkit-mask:radial-gradient(22px 14px at 22px 20px,#000 98%,transparent) 0 0/44px 100% repeat-x,linear-gradient(#000,#000) 0 0/100% 20px no-repeat;mask:radial-gradient(22px 14px at 22px 20px,#000 98%,transparent) 0 0/44px 100% repeat-x,linear-gradient(#000,#000) 0 0/100% 20px no-repeat}
+.hero{background:var(--blush);padding-top:8px;padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:end}
+.hero h1{font:800 clamp(44px,7vw,84px)/1.0 Outfit,system-ui,sans-serif;letter-spacing:-.03em;color:var(--rasp);margin:0 0 10px}
+.hero p{margin:0 0 6px;font-size:18px;max-width:32ch}
+.hero .note{font-size:14px;color:var(--soft);margin-bottom:28px}
+.scene{height:clamp(180px,24vw,280px)}
+.scene svg{width:100%;height:100%;display:block}
+.tools{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-block:12px}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1 1 480px}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:700}
+.chip small{font-weight:600;color:var(--soft);margin-left:4px}
+.chip[aria-pressed=true]{background:var(--rasp);border-color:var(--rasp);color:#fff}
+.chip[aria-pressed=true] small{color:#ffe3ec}
+.search{flex:1 1 220px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+:is(.chip,.search,.btn,.bag,.card,.x,.nav):focus-visible{outline:3px solid var(--rasp);outline-offset:2px}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(176,23,79,.12)}
+.pic{position:relative;aspect-ratio:1/1;background:var(--blush)}
+.pic{overflow:hidden}
+.pic>img,.pic>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:10px;top:10px;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.nfot{position:absolute;right:10px;bottom:10px;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(0,0,0,.55);color:#fff}
+.t-ok{background:#d9f5e4;color:#0d6234}.t-vend{background:#2a0f1b;color:#fff}.t-no{background:#ececec;color:#4b4b4b}.t-enc{background:#fff0c7;color:#7a4b00}
+.card.out .pic{filter:grayscale(.85);opacity:.7}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.cat{font-size:13px;color:var(--soft)}
+.card h3{font:700 17px/1.2 Outfit,system-ui,sans-serif;margin:0}
+.brand{font-size:13px;font-weight:700;color:var(--rasp)}
+.price{font:800 22px/1.1 Outfit,system-ui,sans-serif;color:var(--rasp);white-space:nowrap;margin-top:auto;padding-top:8px}
+.acts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.btn{min-height:44px;border-radius:12px;border:0;cursor:pointer;font-weight:700;padding:8px 14px;line-height:1.2;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.wa{background:var(--wa);color:#fff}
+.add{background:var(--blush);color:var(--rasp);border:1.5px solid var(--line)}
+.btn[disabled]{background:#e4e4e4;color:#777;cursor:not-allowed}
+.empty{padding:48px 16px;text-align:center;color:var(--soft);grid-column:1/-1}
+.bag{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:9;background:var(--wa);color:#fff;border:0;border-radius:999px;min-height:56px;padding:0 22px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.22);cursor:pointer;display:none}
+.bag.show{display:inline-flex;align-items:center;gap:8px}
+.shade{position:fixed;inset:0;z-index:20;background:rgba(30,6,16,.55);display:none;align-items:center;justify-content:center;padding:24px}
+.shade.open{display:flex}
+.sheet{background:var(--card);border-radius:22px;width:min(980px,100%);max-height:calc(100vh - 48px);overflow:auto;display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);position:relative}
+.x{position:absolute;right:12px;top:12px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#2a0f1b;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.gal{position:relative;background:var(--blush);min-height:320px}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;width:100%;aspect-ratio:1/1}
+.track>*{flex:0 0 100%;scroll-snap-align:center;height:100%}
+.track img{width:100%;height:100%;object-fit:contain;background:#fff}
+.nav{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#2a0f1b;font-size:22px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.prev{left:10px}.next{right:10px}
+.count{position:absolute;left:50%;bottom:12px;translate:-50% 0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.info{padding:28px 26px 24px;display:flex;flex-direction:column;gap:10px}
+.info h2{font:800 clamp(24px,3vw,32px)/1.1 Outfit,system-ui,sans-serif;margin:0;padding-right:40px}
+.info .price{font-size:32px;padding-top:0;margin-top:0}
+.info p{margin:0}
+.panel{position:fixed;inset:auto 0 0 0;z-index:10;background:var(--card);border-top:2px solid var(--rasp);border-radius:20px 20px 0 0;max-height:80vh;overflow:auto;padding:20px max(5vw,16px) max(20px,env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+.panel.open{transform:none}
+.panel h2{font:800 26px/1.1 Outfit,system-ui,sans-serif;margin:0 0 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:800}
+.tot{display:flex;justify-content:space-between;font:800 20px Outfit,system-ui,sans-serif;padding:14px 0}
+.panel .acts{flex-direction:row;flex-wrap:wrap}.panel .acts>*{flex:1 1 200px}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+footer{background:var(--rasp);color:#fff;margin-top:40px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media(max-width:760px){.shade{padding:0}.sheet{display:block;border-radius:0;max-height:100%;height:100%}.gal{min-height:0}.info{padding:18px 16px 28px}}
+@media(max-width:700px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .note{margin-bottom:6px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.body{padding:10px 10px 12px}.card h3{font-size:15px}.price{font-size:19px}.btn{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.panel,.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="awn" aria-hidden="true"></div>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Nina bonita</h1>
+      <p>Ropa, fragancias, electrodomésticos, herramientas y más.</p>
+      <p class="note">Tocá un producto para ver fotos y detalles, y pedilo por WhatsApp.</p>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 640 280" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#ffd0df" stop-opacity=".6"/></linearGradient>
+          <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6f9c"/><stop offset="1" stop-color="#b0174f"/></linearGradient>
+          <linearGradient id="gm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9edf2"/><stop offset="1" stop-color="#aab4c0"/></linearGradient>
+          <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.4" fill="#fff" opacity=".8"/></pattern>
+        </defs>
+        <rect x="30" y="20" width="580" height="250" rx="16" fill="url(#gw)"/>
+        <rect x="30" y="236" width="580" height="16" fill="#e7a3b9"/>
+        <rect x="30" y="252" width="580" height="28" fill="#c95b80"/>
+        <line x1="70" y1="48" x2="250" y2="48" stroke="#8a2a4c" stroke-width="5" stroke-linecap="round"/>
+        <g transform="translate(110 48)">
+          <path d="M0 0 q0 -14 10 -14" fill="none" stroke="#5a5a5a" stroke-width="3"/>
+          <path d="M-36 22 L10 6 L56 22" fill="none" stroke="#5a5a5a" stroke-width="3"/>
+          <path d="M-10 24 Q10 34 30 24 L36 60 Q62 140 72 182 L-52 182 Q-42 140 -16 60 Z" fill="url(#gd)"/>
+          <path d="M-10 24 Q10 34 30 24 L36 60 Q62 140 72 182 L-52 182 Q-42 140 -16 60 Z" fill="url(#dots)" opacity=".55"/>
+          <path d="M-16 60 Q10 70 36 60" fill="none" stroke="#7d0f38" stroke-width="5"/>
+        </g>
+        <g transform="translate(206 48)">
+          <path d="M0 0 q0 -14 10 -14" fill="none" stroke="#5a5a5a" stroke-width="3"/>
+          <path d="M-30 20 L10 6 L50 20" fill="none" stroke="#5a5a5a" stroke-width="3"/>
+          <path d="M-22 20 L42 20 L50 50 L38 56 L36 118 L-16 118 L-18 56 L-30 50 Z" fill="#ffffff" stroke="#e7a3b9" stroke-width="2"/>
+          <path d="M-18 118 L38 118 L42 176 L14 176 L10 136 L6 176 L-22 176 Z" fill="#3d5a99"/>
+        </g>
+        <g transform="translate(330 104)">
+          <ellipse cx="40" cy="134" rx="52" ry="8" fill="#000" opacity=".12"/>
+          <rect x="6" y="94" width="68" height="40" rx="10" fill="#b0174f"/>
+          <rect x="6" y="94" width="68" height="10" rx="5" fill="#d64a7a"/>
+          <circle cx="40" cy="116" r="8" fill="#ffe3ec"/>
+          <path d="M14 94 L4 6 L76 6 L66 94 Z" fill="#dff3ff" opacity=".85" stroke="#9fc3d8" stroke-width="2"/>
+          <path d="M20 86 L12 30 L68 30 L60 86 Z" fill="#ff9ab8" opacity=".75"/>
+          <rect x="0" y="-4" width="80" height="12" rx="4" fill="#3b3b44"/>
+        </g>
+        <g transform="translate(470 40)">
+          <ellipse cx="50" cy="198" rx="44" ry="7" fill="#000" opacity=".12"/>
+          <rect x="44" y="96" width="12" height="96" fill="url(#gm)"/>
+          <ellipse cx="50" cy="194" rx="34" ry="8" fill="#8f9aa6"/>
+          <circle cx="50" cy="56" r="54" fill="#fff" stroke="#c8d0d8" stroke-width="4"/>
+          <g fill="#ff7fa6" opacity=".9"><ellipse cx="50" cy="30" rx="13" ry="24"/><ellipse cx="50" cy="82" rx="13" ry="24"/><ellipse cx="24" cy="56" rx="24" ry="13"/><ellipse cx="76" cy="56" rx="24" ry="13"/></g>
+          <circle cx="50" cy="56" r="9" fill="#b0174f"/>
+        </g>
+        <g transform="translate(400 200)">
+          <ellipse cx="36" cy="36" rx="46" ry="6" fill="#000" opacity=".12"/>
+          <path d="M0 4 L72 4 L66 34 Q36 42 6 34 Z" fill="#7d8792"/>
+          <rect x="-6" y="0" width="84" height="8" rx="4" fill="#9aa4ae"/>
+          <rect x="-16" y="6" width="12" height="5" rx="2" fill="#3b3b44"/><rect x="76" y="6" width="12" height="5" rx="2" fill="#3b3b44"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav class="tools band" aria-label="Filtros">
+  <div class="wrap">
+    <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
+    <input class="search" id="q" type="search" placeholder="Buscar producto o marca…" aria-label="Buscar producto o marca">
+  </div>
+</nav>
+
+<main class="band">
+  <div class="wrap">
+    <div class="meta"><span id="count"></span><span id="src"></span></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<div class="shade" id="shade" role="dialog" aria-modal="true" aria-labelledby="mName">
+  <div class="sheet">
+    <button class="x" id="mClose" type="button" aria-label="Cerrar">×</button>
+    <div class="gal">
+      <div class="track" id="mTrack"></div>
+      <button class="nav prev" id="mPrev" type="button" aria-label="Foto anterior">‹</button>
+      <button class="nav next" id="mNext" type="button" aria-label="Foto siguiente">›</button>
+      <span class="count" id="mCount"></span>
+    </div>
+    <div class="info">
+      <span class="cat" id="mCat"></span>
+      <h2 id="mName"></h2>
+      <span class="brand" id="mBrand"></span>
+      <div class="price num" id="mPrice"></div>
+      <span id="mTag"></span>
+      <p id="mDesc"></p>
+      <div class="acts" id="mActs"></div>
+    </div>
+  </div>
+</div>
+
+<button class="bag" id="bagBtn" type="button">Ver mi pedido <span id="bagN">0</span></button>
+<aside class="panel" id="panel" aria-label="Mi pedido" aria-hidden="true">
+  <div class="wrap">
+    <h2>Mi pedido</h2>
+    <div id="lines"></div>
+    <div class="tot"><span>Total</span><span class="num" id="total"></span></div>
+    <div class="acts">
+      <button class="btn add" id="closeP" type="button">Seguir mirando</button>
+      <a class="btn wa" id="sendAll" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
+    </div>
+  </div>
+</aside>
+
+<footer class="band">
+  <div class="wrap">
+    <strong>Nina bonita</strong>
+    <span id="footWa"></span>
+  </div>
+</footer>
+
+<script>
+{
+/* ====== CONFIGURACIÓN ====== */
+const CONFIG = {
+  whatsapp: "595994676924",   // número con código de país, solo dígitos
+  moneda: "Gs.",
+  hojaCSV: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQF7f7PG2BwepXhC0dVTrGqBpptgQNsscoLGDEqDCB6H6rvCJSkC7EdZbzlGRD1Axd6wvJqItIawDSK/pub?output=csv"                 // enlace de Google Sheets publicado como CSV. Vacío = usa la lista de abajo
+};
+/* Copia de la planilla (enero 2026). Columnas: NOMBRE, MARCA, PRECIO, Descripción, imagen, CATEGORIA, Estado (Disponible, Por encargo, Agotado o Vendido) */
+const PRODUCTOS = [
+{
+"nombre": "PERFUME",
+"marca": "GOLD",
+"precio": "220.000GS",
+"desc": "PERFUME PARA CABALLEROS",
+"imagen": "https://i.postimg.cc/269r4PxY/Whats-App-Image-2026-01-02-at-12-13-44-PM.jpg",
+"categoria": "FRAGANCIA",
+"estado": "Disponible"
+},
+{
+"nombre": "PERFUME",
+"marca": "SEDUCTION",
+"precio": "190.000GS",
+"desc": "PERFUME PARA CABALLEROS",
+"imagen": "https://i.postimg.cc/d3761y0S/Whats-App-Image-2026-01-02-at-20-50-09.jpg",
+"categoria": "FRAGANCIA",
+"estado": "Disponible"
+},
+{
+"nombre": "Generador",
+"marca": "GAMMA",
+"precio": "2.700.000GS",
+"desc": "Grupo electrógeno GAMMA 7500E Elite usado, potencia 6 kW continuos y 7 kW máximo. Funciona a 220V monofásico, motor 420 cc con arranque eléctrico y manual. Incluye AVR automático y sistema de protección por bajo nivel de aceite. Ideal para respaldo eléctrico en casas, comercios u obras.",
+"imagen": "https://i.postimg.cc/zBw8StQp/Whats-App-Image-2026-01-06-at-10-57-49-(1).jpg https://i.postimg.cc/3RjYCSq1/Whats-App-Image-2026-01-06-at-10-57-49-(2).jpg https://i.postimg.cc/G2PdJ7fJ/Whats-App-Image-2026-01-06-at-10-57-49-(3).jpg https://i.postimg.cc/W3csZL5f/Whats-App-Image-2026-01-06-at-10-57-50.jpg https://i.postimg.cc/NM8B7Jn6/Whats-App-Image-2026-01-06-at-10-57-50-(2).jpg https://i.postimg.cc/pTMPjbs0/Whats-App-Image-2026-01-06-at-10-57-50-(3).jpg",
+"categoria": "ENERGIA Y ELECTRICIDAD",
+"estado": "Disponible"
+},
+{
+"nombre": "HIDROLAVADORA",
+"marca": "MICHELIN",
+"precio": "850.000GS",
+"desc": "Hidrolavadora MICHELIN MPX 16E de alta presión. Potencia máxima de 1600 W, presión hasta 135 bar y caudal de 460 L/h. Funciona a 220–240 V, ideal para limpieza de patios, vehículos, veredas y paredes. Incluye pistola, lanza y manguera. Diseño con ruedas y manija para fácil traslado.",
+"imagen": "https://i.postimg.cc/vHt3t9b8/Whats-App-Image-2026-01-06-at-12-34-22.jpg https://i.postimg.cc/4NQBQtsg/Whats-App-Image-2026-01-06-at-12-34-23.jpg",
+"categoria": "LIMPIEZA Y MANTENIMIENTO",
+"estado": "Disponible"
+},
+{
+"nombre": "HELADERA",
+"marca": "CONTINENTAL",
+"precio": "1.300.000GS",
+"desc": "Refrigerador Continental modelo RCC300NEWY0. Funciona a 220–240 V, 50 Hz. Consumo de potencia 80 W. Refrigerante R600a (48 g). Freezer superior, estantes internos y compartimentos en puerta. Color blanco. Equipo usado.",
+"imagen": "https://i.postimg.cc/sxNSTV65/Whats-App-Image-2026-01-06-at-12-33-47.jpg https://i.postimg.cc/pr68s2Gz/Whats-App-Image-2026-01-06-at-12-34-18.jpg",
+"categoria": "ELECTRODOMESTICOS",
+"estado": "Disponible"
+},
+{
+"nombre": "LICUADORA",
+"marca": "TOKYO",
+"precio": "230.000GS",
+"desc": "Licuadora Tokyo Licua Max 5, modelo EDTLMAX5-N. Capacidad 1,5 litros con jarra acrílica. Cuenta con 5 velocidades más función pulsar. Diseño compacto, ideal para uso doméstico.",
+"imagen": "https://i.postimg.cc/fTS8SLRp/Whats-App-Image-2026-01-06-at-12-34-21-(1).jpg",
+"categoria": "ELECTRODOMESTICOS",
+"estado": "Disponible"
+},
+{
+"nombre": "LICUADORA",
+"marca": "ARNO",
+"precio": "280.000GS",
+"desc": "Licuadora Arno Power Mix. Potencia 550 W, cuchillas Zelkrom de acero inoxidable de alta calidad. Cuenta con 2 velocidades y jarra de 2 litros de capacidad. Alto poder de corte, ideal para preparar jugos y licuados.",
+"imagen": "https://i.postimg.cc/85863pSW/Whats-App-Image-2026-01-06-at-12-34-21.jpg",
+"categoria": "ELECTRODOMESTICOS",
+"estado": "Disponible"
+},
+{
+"nombre": "MAQUINA DE COSER",
+"marca": "BIRD FLY",
+"precio": "580.000GS",
+"desc": "Máquina de coser Bird Fly de uso doméstico, modelo mecánico clásico. Estructura metálica, funcionamiento a pedal/manual, montada sobre base de madera. Ideal para costura básica y reparaciones. Equipo usado, con detalles estéticos propios del uso.",
+"imagen": "https://i.postimg.cc/ry4kM82P/Whats-App-Image-2026-01-06-at-12-34-29.jpg",
+"categoria": "HOGAR Y COSTURA",
+"estado": "Disponible"
+},
+{
+"nombre": "Martillo demoledor eléctrico",
+"marca": "PROFIELD",
+"precio": "1.700.000GS",
+"desc": "Martillo demoledor eléctrico de uso pesado para demolición. Equipo portátil con empuñadura superior y lateral, diseñado para romper concreto, cemento y superficies duras. Se entrega con cincel instalado. Producto usado, con marcas visibles de uso.",
+"imagen": "https://i.postimg.cc/CxGPj4WN/Chat-GPT-Image-7-ene-2026-12-35-51.png",
+"categoria": "HERRAMIENTAS ELECTRICAS",
+"estado": "Disponible"
+},
+{
+"nombre": "Plancha a vapor vertical",
+"marca": "TOBI",
+"precio": "250.000GS",
+"desc": "Plancha a vapor vertical TOBI de uso doméstico. Sistema de vapor continuo con manguera flexible y soporte vertical para colgar prendas. Incluye base con tanque de agua y mástil telescópico. Ideal para desarrugar ropa, cortinas y telas delicadas. Producto usado, con marcas normales de uso.",
+"imagen": "https://i.postimg.cc/76wy36sq/Chat-GPT-Image-7-ene-2026-12-32-30.png",
+"categoria": "ELECTRODOMESTICOS",
+"estado": "Disponible"
+},
+{
+"nombre": "Minicomponente",
+"marca": "LG",
+"precio": "630.000GS",
+"desc": "Equipo de sonido LG tipo minicomponente con parlantes incluidos. Sistema de audio doméstico con unidad central y dos parlantes de gran tamaño, diseño con refuerzo de graves. Ideal para música en el hogar o eventos pequeños. Producto usado, con marcas normales de uso.",
+"imagen": "https://i.postimg.cc/brRTRG4L/Whats-App-Image-2026-01-06-at-12-34-32.jpg",
+"categoria": "ELECTRONICA",
+"estado": "Disponible"
+},
+{
+"nombre": "Desmalezadora a nafta",
+"marca": "NA",
+"precio": "850.000GS",
+"desc": "Desmalezadora a nafta de uso rural/jardinería. Motor a combustión con tanque integrado, transmisión por eje largo y cabezal de corte con tanza. Incluye empuñadura y soporte metálico con ruedas. Ideal para cortar pasto alto y malezas. Producto usado, con marcas visibles de uso.",
+"imagen": "https://i.postimg.cc/cH9fRKxJ/Chat-GPT-Image-7-ene-2026-12-24-17.png",
+"categoria": "JARDINERIA",
+"estado": "Disponible"
+},
+{
+"nombre": "VENTILADOR DE TECHO",
+"marca": "WATSON",
+"precio": "550.000GS",
+"desc": "VENTILADOR DE TECHO MOTOR PESADO",
+"imagen": "https://i.postimg.cc/9QFB2tnF/Whats-App-Image-2026-01-06-at-12-34-37.jpg",
+"categoria": "CLIMATIZACION",
+"estado": "Disponible"
+},
+{
+"nombre": "Cortadora manual de cerámicos",
+"marca": "NA",
+"precio": "850.000GS",
+"desc": "Cortadora manual de cerámicos y azulejos. Base metálica con regla graduada, sistema de riel con carro de corte y palanca de presión. Incluye maletín plástico de transporte. Ideal para trabajos de colocación de pisos y revestimientos. Producto usado.",
+"imagen": "https://i.postimg.cc/6QVj55hh/Whats-App-Image-2026-01-06-at-12-34-23-(1).jpg https://i.postimg.cc/TPj7YYcL/Whats-App-Image-2026-01-06-at-12-34-27.jpg",
+"categoria": "HERRAMIENTA MANUAL",
+"estado": "Disponible"
+},
+{
+"nombre": "CORPIÑO",
+"marca": "KALUA",
+"precio": "160.000GS",
+"desc": "SOSTEN DE ENCAJE CON TAZA PREFORMADA LISA C160 TAMAÑO MEDIANO COLOR ROJO",
+"imagen": "https://i.postimg.cc/BQ3sQXsJ/Whats-App-Image-2026-01-06-at-14-49-23.jpg",
+"categoria": "ROPAS",
+"estado": "Disponible"
+},
+{
+"nombre": "BOMBACHA",
+"marca": "KALUA",
+"precio": "40.000GS",
+"desc": "COLALESS DE LYCRA DE AGOLDON B257 TAMAÑO GRANDE COLOR AMARILLO",
+"imagen": "https://i.postimg.cc/h4VvrX0J/Whats-App-Image-2026-01-06-at-15-05-29.jpg https://i.postimg.cc/BQgvrRyr/Whats-App-Image-2026-01-06-at-15-05-29-(1).jpg",
+"categoria": "ROPAS",
+"estado": "Disponible"
+},
+{
+"nombre": "REMERA",
+"marca": "RONDINA",
+"precio": "142.000GS",
+"desc": "REMERA TALLE GRANDE COLOR ROJO MATERIAL VISCOLYCRA",
+"imagen": "https://i.postimg.cc/RFXVyDgR/Whats-App-Image-2026-01-06-at-15-30-24.jpg",
+"categoria": "ROPAS",
+"estado": "Disponible"
+},
+{
+"nombre": "JEANS DAMA",
+"marca": "ROUTE 66",
+"precio": "160.000GS",
+"desc": "PANTALON JEANS TAMAÑO 38 COLOR CELESTE",
+"imagen": "https://i.postimg.cc/gJDQD9NK/Whats-App-Image-2026-01-06-at-15-45-16.jpg",
+"categoria": "ROPAS",
+"estado": "Disponible"
+},
+{
+"nombre": "PESCADOR CORTO",
+"marca": "KALUA",
+"precio": "140.000GS",
+"desc": "PESCADOR CORTO DE SUPEX CILTURA ALTA CON BOLSILLOS COLOR NEGRO TAMAÑO GRANDE P339",
+"imagen": "https://i.postimg.cc/fT2KvWZX/Whats-App-Image-2026-01-06-at-15-49-41.jpg",
+"categoria": "ROPAS",
+"estado": "Disponible"
+},
+{
+"nombre": "SKINNY TIRO MEDIO",
+"marca": "RONDINA",
+"precio": "248.000GS",
+"desc": "SKINNY TIRO MEDIO TALLE 28 COLOR AZUL",
+"imagen": "https://i.postimg.cc/3RDKRx1r/Whats-App-Image-2026-01-06-at-16-00-01.jpg",
+"categoria": "ROPAS",
+"estado": "Disponible"
+},
+{
+"nombre": "Smart TV LED 43” Google TV",
+"marca": "JAM",
+"precio": "1.825.000GS",
+"desc": "TELEVISOR SMART 43",
+"imagen": "https://i.postimg.cc/cCXyBFRH/Whats-App-Image-2026-01-06-at-18-06-06.jpg",
+"categoria": "ELECTRONICA",
+"estado": "Disponible"
+},
+{
+"nombre": "MÁQUINA DE CORTE DE TELA INDUSTRIAL",
+"marca": "GEMSY",
+"precio": "1.600.000GS",
+"desc": "Cortadora de tela industrial vertical marca GEMSY, apta para trabajos de confección y producción textil.",
+"imagen": "https://i.postimg.cc/tC3RVKCn/Whats-App-Image-2026-01-07-at-08-08-13.jpg https://i.postimg.cc/GhF3sWht/Whats-App-Image-2026-01-07-at-08-08-13-(1).jpg",
+"categoria": "Maquinaria industrial / Costura y confección",
+"estado": "Disponible"
+},
+{
+"nombre": "Cortadora de tela industrial vertical",
+"marca": "HITAKA",
+"precio": "1.750.000GS",
+"desc": "Cortadora de tela industrial vertical marca HITAKA, ideal para talleres de costura y confección. Diseñada para realizar cortes rectos y precisos en múltiples capas de tela. Estructura metálica resistente, uso profesional.",
+"imagen": "https://i.postimg.cc/wM9f4RLK/Whats-App-Image-2026-01-07-at-08-08-14.jpg https://i.postimg.cc/FzhWCkcw/Whats-App-Image-2026-01-07-at-08-08-14-(1).jpg",
+"categoria": "Maquinaria industrial / Costura y confección",
+"estado": "Disponible"
+},
+{
+"nombre": "Secadora de ropa frontal",
+"marca": "TOKYO",
+"precio": "650.000GS",
+"desc": "Secadora de ropa marca TOKYO, carga frontal, ideal para uso doméstico. Cuenta con diferentes programas de secado para algodón, sintéticos.",
+"imagen": "https://i.postimg.cc/3w5x432D/Whats-App-Image-2026-01-07-at-08-08-11-(1).jpg",
+"categoria": "Electrodomésticos",
+"estado": "Disponible"
+},
+{
+"nombre": "Cortadora de césped a nafta",
+"marca": "TRAPP",
+"precio": "1.700.000GS",
+"desc": "Cortadora de césped a nafta marca TRAPP, equipada con motor Briggs & Stratton 6.50 de 190 cc. Ideal para jardines y patios medianos a grandes. Chasis resistente, ruedas firmes y alto rendimiento de corte.",
+"imagen": "https://i.postimg.cc/rmvkbJgd/Whats-App-Image-2026-01-07-at-08-08-11.jpg",
+"categoria": "Jardinería",
+"estado": "Disponible"
+},
+{
+"nombre": "Podadora eléctrica",
+"marca": "MAKITA",
+"precio": "1.100.000GS",
+"desc": "Podadora eléctrica marca Makita, herramienta eléctrica con cable, utilizada para trabajos de poda y corte. Cuenta con empuñadura ergonómica y diseño robusto. Se entrega con maletín plástico y hojas de corte, tal como se observa en las imágenes.",
+"imagen": "https://i.postimg.cc/RZqg6Bvm/Whats-App-Image-2026-01-07-at-08-08-09.jpg https://i.postimg.cc/Wb5913cp/Whats-App-Image-2026-01-07-at-08-08-10-(1).jpg",
+"categoria": "Herramientas eléctricas / Jardinería",
+"estado": "Disponible"
+},
+{
+"nombre": "MARTILLETE 31KILOS",
+"marca": "MAKITA",
+"precio": "6.500.000GS",
+"desc": "Martillo demoledor eléctrico Makita, equipo pesado para trabajos de demolición. Construcción robusta, empuñadura superior y sistema AVT visible en el cuerpo del equipo. Ideal para obra y uso intensivo.",
+"imagen": "https://i.postimg.cc/rwkQjPXH/Whats-App-Image-2026-01-07-at-08-08-10-(2).jpg",
+"categoria": "Herramientas eléctricas / Construcción",
+"estado": "Disponible"
+},
+{
+"nombre": "Compactadora tipo canguro",
+"marca": "WACKER",
+"precio": "6.500.000GS",
+"desc": "Equipo diseñado para la compactación de suelos en trabajos de construcción y obra civil. Funciona a combustión y presenta estructura robusta con base metálica.",
+"imagen": "https://i.postimg.cc/cCWP34mn/Chat-GPT-Image-7-ene-2026-14-14-02.png",
+"categoria": "Maquinarias / Herramientas de Construcción",
+"estado": "Disponible"
+},
+{
+"nombre": "Compactadora (plancha vibratoria)",
+"marca": "NA",
+"precio": "5.300.000GS",
+"desc": "Compactadora de suelo usada, tipo plancha vibratoria, utilizada para la compactación de tierra, arena y superficies similares en trabajos de construcción.",
+"imagen": "https://i.postimg.cc/gJt6XnmW/Chat-GPT-Image-7-ene-2026-14-20-13.png",
+"categoria": "Construcción y Maquinaria Pesada",
+"estado": "Disponible"
+},
+{
+"nombre": "Motor trif. 5 HP c/compresor para cámara",
+"marca": "MELCO",
+"precio": "5.300.000GS",
+"desc": "Motor trif. 5 HP c/compresor para cámara",
+"imagen": "https://i.postimg.cc/ncYGgQWs/Chat-GPT-Image-8-ene-2026-10-53-43.png https://i.postimg.cc/MTVQBC2T/Whats-App-Image-2026-01-07-at-20-48-25-(1).jpg",
+"categoria": "Equipos industriales",
+"estado": "Disponible"
+},
+{
+"nombre": "Aire acondicionado portátil",
+"marca": "MIDEA",
+"precio": "1.700.000GS",
+"desc": "Aire acondicionado portátil Midea, modelo MPPF-12HRN1-QB6, con función de frío y calefacción. Cuenta con una capacidad de 12.000 BTU/h en frío y 10.000 BTU/h en calefacción, utiliza refrigerante R410A y funciona con alimentación 220–240 V. Equipo portátil de 32,9 kg, apto para climatización de ambientes sin instalación fija.",
+"imagen": "https://i.postimg.cc/K8cLkp8B/Whats-App-Image-2026-01-08-at-11-14-03.jpg https://i.postimg.cc/HkW5cvkw/Whats-App-Image-2026-01-08-at-11-14-03-(1).jpg https://i.postimg.cc/mgZMzpgQ/Whats-App-Image-2026-01-08-at-11-14-04.jpg https://i.postimg.cc/P5fZpV51/Whats-App-Image-2026-01-08-at-11-14-04-(1).jpg https://i.postimg.cc/8PmMCgNm/Whats-App-Image-2026-01-08-at-11-14-04-(2).jpg",
+"categoria": "Climatización / Aire acondicionado portátil",
+"estado": "Disponible"
+},
+{
+"nombre": "Motor eléctrico industrial",
+"marca": "VALCO",
+"precio": "880.000GS",
+"desc": "Motor eléctrico industrial VALCO, monofásico, de 2 HP, diseñado para trabajo continuo (S1). Opera a 220 V / 50 Hz, con una velocidad nominal de 2870 RPM y protección IP44, apto para aplicaciones industriales que requieren funcionamiento estable y prolongado. Incorpora doble capacitor y rodamientos 6205/6204.",
+"imagen": "https://i.postimg.cc/T2qBThLD/Whats-App-Image-2026-01-08-at-11-14-04-(3).jpg https://i.postimg.cc/y6X27Wgd/Whats-App-Image-2026-01-08-at-11-14-05.jpg https://i.postimg.cc/qBXWpgh7/Whats-App-Image-2026-01-08-at-11-14-05-(1).jpg https://i.postimg.cc/QNkvjV9C/Whats-App-Image-2026-01-08-at-11-14-05-(2).jpg https://i.postimg.cc/XNctnXGp/Whats-App-Image-2026-01-08-at-11-14-05-(3).jpg https://i.postimg.cc/ZncQHDzz/Whats-App-Image-2026-01-08-at-11-14-06.jpg",
+"categoria": "Maquinaria industrial",
+"estado": "Disponible"
+},
+{
+"nombre": "Aire acondicionado portátil",
+"marca": "HAUSTEC",
+"precio": "1.550.000GS",
+"desc": "Aire acondicionado portátil de uso doméstico, color blanco, con función de frío y calor. Equipo compacto con panel de control superior digital, múltiples modos de funcionamiento (frío, calor, ventilación y deshumidificación), velocidades de ventilador regulables y temporizador. Funciona conectado a red eléctrica 220–240 V. Diseño portátil para mover entre ambientes.",
+"imagen": "https://i.postimg.cc/RVb9KG1B/Whats-App-Image-2026-01-08-at-11-14-06-(1).jpg https://i.postimg.cc/5Nk1LpBZ/Whats-App-Image-2026-01-08-at-11-14-06-(2).jpg https://i.postimg.cc/yYrBcnmt/Whats-App-Image-2026-01-08-at-11-14-06-(3).jpg https://i.postimg.cc/TYHGgQjX/Whats-App-Image-2026-01-08-at-11-14-07.jpg https://i.postimg.cc/Nf0BKZHn/Whats-App-Image-2026-01-08-at-11-14-07-(1).jpg",
+"categoria": "Climatización / Aire acondicionado portátil",
+"estado": "Disponible"
+}
+];
+/* Copias de las fotos guardadas junto a la página (enlace original -> archivo) */
+const LOCAL = {};
+/* =========================== */
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+const money = n => CONFIG.moneda + " " + Math.round(n).toLocaleString("es-PY");
+const nice = s => { s = String(s || "").trim(); return s && s === s.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(s) ? s.charAt(0) + s.slice(1).toLowerCase() : s; };
+const waLink = text => "https://wa.me/" + String(CONFIG.whatsapp).replace(/\D/g,"") + "?text=" + encodeURIComponent(text);
+
+const GRUPOS = [
+  ["Ropa", ["ropa"]],
+  ["Fragancias", ["fragan", "perfum"]],
+  ["Electrodomésticos", ["electrodom"]],
+  ["Electrónica", ["electron"]],
+  ["Climatización", ["climati", "aire"]],
+  ["Jardinería", ["jardin"]],
+  ["Herramientas y construcción", ["herramient", "construc", "maquinaria pesada"]],
+  ["Maquinaria industrial", ["industrial", "costura y confec"]],
+  ["Hogar y limpieza", ["hogar", "limpieza", "costura"]],
+  ["Energía", ["energia", "electricidad"]]
+];
+const grupo = c => { const n = norm(c); for (const [g, ks] of GRUPOS) if (ks.some(k => n.includes(k))) return g; return "Otros"; };
+const kind = s => { s = norm(s); return s.startsWith("vendid") ? "vend" : s.startsWith("agot") ? "no" : s.includes("encarg") || s.includes("reserv") ? "enc" : "ok"; };
+const off = k => k === "no" || k === "vend";
+
+function fotos(v) {
+  return [...new Set(String(v || "").split(/[\s,;]+/).map(u => u.trim()).filter(u => /^https?:\/\//.test(u)).map(u => {
+    const m = u.includes("drive.google") && (u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/));
+    return LOCAL[u] ? "fotos/" + LOCAL[u] + ".jpg" : m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1000" : u;
+  }))];
+}
+function precioNum(p) { const d = String(p || "").replace(/\D/g, ""); return d ? Number(d) : 0; }
+
+function art(g) {
+  const bg = {"Ropa":"#ffd6e4","Fragancias":"#f3e1ff","Electrodomésticos":"#dff1ff","Electrónica":"#dff1ff","Climatización":"#dff1ff"}[g] || "#fff0c7";
+  let s;
+  if (g === "Ropa") s = '<path d="M100 40 q0 -12 9 -12" fill="none" stroke="#6b6b6b" stroke-width="3"/><path d="M62 58 L100 44 L138 58" fill="none" stroke="#6b6b6b" stroke-width="3"/><path d="M84 58 Q100 66 116 58 L121 86 Q140 130 148 162 L52 162 Q60 130 79 86 Z" fill="#c2185b"/>';
+  else if (g === "Fragancias") s = '<rect x="88" y="44" width="24" height="18" rx="3" fill="#3b3b44"/><rect x="62" y="62" width="76" height="98" rx="16" fill="#c792ea"/><rect x="74" y="84" width="52" height="36" rx="6" fill="#fff" opacity=".8"/>';
+  else if (["Electrodomésticos","Electrónica","Climatización"].includes(g)) s = '<rect x="58" y="36" width="84" height="128" rx="10" fill="#fff" stroke="#9fc3d8" stroke-width="3"/><line x1="58" y1="80" x2="142" y2="80" stroke="#9fc3d8" stroke-width="3"/><rect x="128" y="50" width="5" height="20" rx="2" fill="#9aa4ae"/><rect x="128" y="94" width="5" height="30" rx="2" fill="#9aa4ae"/>';
+  else s = '<rect x="46" y="96" width="108" height="56" rx="8" fill="#e0a100"/><rect x="58" y="70" width="64" height="34" rx="6" fill="#3b3b44"/><rect x="118" y="78" width="40" height="16" rx="4" fill="#8f9aa6"/><circle cx="70" cy="160" r="10" fill="#3b3b44"/><circle cx="130" cy="160" r="10" fill="#3b3b44"/>';
+  return '<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="' + bg + '"/><ellipse cx="100" cy="172" rx="62" ry="7" fill="#000" opacity=".1"/>' + s + '</svg>';
+}
+
+let items = [], cat = "Todo", q = "", bag = {}, cur = null;
+try { bag = JSON.parse(localStorage.getItem("nb-bag2") || "{}") || {}; } catch (e) { bag = {}; }
+const saveBag = () => { try { localStorage.setItem("nb-bag2", JSON.stringify(bag)); } catch (e) {} };
+
+function prep(list) {
+  return list.map((r, i) => {
+    const marca = String(r.marca || "").trim();
+    return {
+      id: "p" + i + "-" + norm(r.nombre).replace(/\W+/g, "").slice(0, 16),
+      nombre: nice(r.nombre),
+      marca: /^(na|n\/a|-|s\/m)$/i.test(marca) ? "" : marca,
+      precioTxt: r.precio, precio: precioNum(r.precio),
+      desc: nice(r.desc),
+      fotos: fotos(r.imagen),
+      categoria: String(r.categoria || "").trim(),
+      grupo: grupo(r.categoria),
+      estado: String(r.estado || "").trim() || "Disponible"
+    };
+  }).filter(x => x.nombre);
+}
+
+function parseCSV(t) {
+  const rows = []; let row = [], f = "", inQ = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (inQ) { if (c === '"') { if (t[i+1] === '"') { f += '"'; i++; } else inQ = false; } else f += c; }
+    else if (c === '"') inQ = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i+1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f !== "" || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ""));
+}
+function fromCSV(t) {
+  const rows = parseCSV(t), head = rows[0].map(norm);
+  const col = (...n) => head.findIndex(h => n.some(k => h.startsWith(k)));
+  const ix = {n:col("nombre","producto"),m:col("marca"),p:col("precio"),d:col("descrip"),i:col("imagen","foto"),c:col("categor"),e:col("estado")};
+  return rows.slice(1).map(r => ({nombre:r[ix.n],marca:r[ix.m],precio:r[ix.p],desc:r[ix.d],imagen:r[ix.i],categoria:r[ix.c],estado:r[ix.e]}));
+}
+
+const imgTag = (it, i, cls) => it.fotos[i] ? '<img src="' + esc(it.fotos[i]) + '" alt="' + esc(it.nombre) + '" loading="lazy" data-g="' + esc(it.grupo) + '"' + (cls ? ' class="' + cls + '"' : '') + '>' : art(it.grupo);
+const label = it => (it.marca ? it.nombre + " " + it.marca : it.nombre);
+function msgOne(it) {
+  return "¡Hola Nina bonita! Me interesa este producto:\n\n" + it.nombre + (it.marca ? "\nMarca: " + it.marca : "") + "\nPrecio: " + money(it.precio) + "\n\n¿Sigue disponible?";
+}
+function fixImgs(root) {
+  for (const im of root.querySelectorAll("img[data-g]")) im.addEventListener("error", () => { const d = document.createElement("div"); d.innerHTML = art(im.dataset.g); im.replaceWith(d.firstChild); }, {once:true});
+}
+
+function renderChips() {
+  const counts = {}; for (const i of items) counts[i.grupo] = (counts[i.grupo] || 0) + 1;
+  const cats = ["Todo", ...GRUPOS.map(g => g[0]).filter(g => counts[g]), ...(counts.Otros ? ["Otros"] : [])];
+  $("#chips").innerHTML = cats.map(c => '<button class="chip" type="button" aria-pressed="' + (c === cat) + '" data-c="' + esc(c) + '">' + esc(c) + '<small>' + (c === "Todo" ? items.length : counts[c]) + '</small></button>').join("");
+}
+
+function render() {
+  const nq = norm(q);
+  const list = items.filter(i => (cat === "Todo" || i.grupo === cat) && (!nq || norm([i.nombre, i.marca, i.desc, i.categoria].join(" ")).includes(nq)));
+  list.sort((a, b) => off(kind(a.estado)) - off(kind(b.estado)));
+  const vend = list.filter(i => kind(i.estado) === "vend").length;
+  $("#count").textContent = list.length + (list.length === 1 ? " producto" : " productos") + (vend ? " · " + vend + (vend === 1 ? " vendido" : " vendidos") : "");
+  $("#grid").innerHTML = list.length ? list.map(it => {
+    const k = kind(it.estado);
+    return '<article class="card' + (off(k) ? " out" : "") + '" tabindex="0" data-open="' + esc(it.id) + '" aria-label="Ver ' + esc(label(it)) + '">' +
+      '<div class="pic">' + imgTag(it, 0) + '<span class="tag t-' + k + '">' + esc(it.estado) + '</span>' + (it.fotos.length > 1 ? '<span class="nfot">' + it.fotos.length + ' fotos</span>' : '') + '</div>' +
+      '<div class="body"><span class="cat">' + esc(it.grupo) + '</span><h3>' + esc(it.nombre) + '</h3>' + (it.marca ? '<span class="brand">' + esc(it.marca) + '</span>' : '') +
+      '<div class="price num">' + esc(money(it.precio)) + '</div>' +
+      '<div class="acts">' + (off(k) ? '<button class="btn wa" type="button" disabled>' + esc(it.estado) + '</button>'
+        : '<a class="btn wa" href="' + esc(waLink(msgOne(it))) + '" target="_blank" rel="noopener">' + (k === "enc" ? "Encargar" : "Pedir") + ' por WhatsApp</a>') +
+      '</div></div></article>';
+  }).join("") : '<p class="empty">No encontramos productos con esa búsqueda.</p>';
+  fixImgs($("#grid"));
+}
+
+function openM(id) {
+  const it = items.find(i => i.id === id); if (!it) return; cur = it;
+  const k = kind(it.estado), n = Math.max(it.fotos.length, 1);
+  $("#mTrack").innerHTML = it.fotos.length ? it.fotos.map((_, i) => imgTag(it, i)).join("") : art(it.grupo);
+  fixImgs($("#mTrack"));
+  $("#mTrack").scrollLeft = 0;
+  for (const b of ["#mPrev", "#mNext", "#mCount"]) $(b).style.display = n > 1 ? "" : "none";
+  $("#mCount").textContent = "1 / " + n;
+  $("#mCat").textContent = it.categoria || it.grupo;
+  $("#mName").textContent = it.nombre;
+  $("#mBrand").textContent = it.marca ? "Marca: " + it.marca : "";
+  $("#mPrice").textContent = money(it.precio);
+  $("#mTag").innerHTML = '<span class="tag t-' + k + '" style="position:static;display:inline-block">' + esc(it.estado) + '</span>';
+  $("#mDesc").textContent = it.desc;
+  $("#mActs").innerHTML = off(k) ? '<button class="btn wa" type="button" disabled>' + esc(it.estado) + '</button>'
+    : '<a class="btn wa" href="' + esc(waLink(msgOne(it))) + '" target="_blank" rel="noopener">' + (k === "enc" ? "Encargar" : "Pedir") + ' por WhatsApp</a><button class="btn add" type="button" data-add="' + esc(it.id) + '">+ Agregar a mi pedido</button>';
+  $("#shade").classList.add("open"); document.body.classList.add("lock");
+  $("#mClose").focus();
+}
+function closeM() { $("#shade").classList.remove("open"); document.body.classList.remove("lock"); cur = null; }
+function step(d) { const t = $("#mTrack"); t.scrollTo({left: t.scrollLeft + d * t.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
+
+function renderBag() {
+  const lines = Object.keys(bag).filter(id => bag[id] > 0).map(id => ({it: items.find(i => i.id === id), q: bag[id]})).filter(l => l.it);
+  const n = lines.reduce((a, l) => a + l.q, 0), total = lines.reduce((a, l) => a + l.it.precio * l.q, 0);
+  $("#bagN").textContent = n;
+  $("#bagBtn").classList.toggle("show", n > 0);
+  $("#lines").innerHTML = lines.map(l => '<div class="row"><span>' + esc(label(l.it)) + '</span><span class="qty"><button type="button" data-dec="' + esc(l.it.id) + '" aria-label="Quitar uno">−</button><span class="num">' + l.q + '</span><button type="button" data-inc="' + esc(l.it.id) + '" aria-label="Agregar uno">+</button></span><span class="num">' + esc(money(l.it.precio * l.q)) + '</span></div>').join("") || '<p class="cat">Todavía no agregaste productos.</p>';
+  $("#total").textContent = money(total);
+  $("#sendAll").href = waLink("¡Hola Nina bonita! Quiero hacer este pedido:\n\n" + lines.map(l => "• " + l.q + " x " + label(l.it) + " (" + money(l.it.precio * l.q) + ")").join("\n") + "\n\nTotal: " + money(total) + "\n\n¿Están disponibles?");
+  saveBag();
+}
+const openP = o => { $("#panel").classList.toggle("open", o); $("#panel").setAttribute("aria-hidden", String(!o)); };
+
+$("#chips").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; cat = b.dataset.c; renderChips(); render(); });
+$("#q").addEventListener("input", e => { q = e.target.value; render(); });
+$("#grid").addEventListener("click", e => { if (e.target.closest("a,button")) return; const c = e.target.closest("[data-open]"); if (c) openM(c.dataset.open); });
+$("#grid").addEventListener("keydown", e => { const c = e.target.closest("[data-open]"); if (c && e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openM(c.dataset.open); } });
+$("#mActs").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (!b) return; bag[b.dataset.add] = (bag[b.dataset.add] || 0) + 1; b.textContent = "✓ Agregado al pedido"; renderBag(); });
+$("#mClose").addEventListener("click", closeM);
+$("#shade").addEventListener("click", e => { if (e.target.id === "shade") closeM(); });
+$("#mPrev").addEventListener("click", () => step(-1));
+$("#mNext").addEventListener("click", () => step(1));
+$("#mTrack").addEventListener("scroll", () => { const t = $("#mTrack"); if (cur) $("#mCount").textContent = (Math.round(t.scrollLeft / Math.max(t.clientWidth, 1)) + 1) + " / " + Math.max(cur.fotos.length, 1); });
+$("#lines").addEventListener("click", e => { const i = e.target.closest("[data-inc]"), d = e.target.closest("[data-dec]"); if (i) bag[i.dataset.inc]++; if (d) bag[d.dataset.dec]--; renderBag(); if (!Object.values(bag).some(v => v > 0)) openP(false); });
+$("#bagBtn").addEventListener("click", () => openP(true));
+$("#closeP").addEventListener("click", () => openP(false));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeM(); openP(false); }
+  if (cur && e.key === "ArrowRight") step(1);
+  if (cur && e.key === "ArrowLeft") step(-1);
+});
+
+$("#footWa").textContent = "Pedidos por WhatsApp: +" + String(CONFIG.whatsapp).replace(/\D/g, "").replace(/^(595)(\d{3})(\d{3})(\d+)$/, "$1 $2 $3 $4");
+
+function boot(list, src) { items = prep(list); $("#src").textContent = src; renderChips(); render(); renderBag(); }
+
+if (CONFIG.hojaCSV) {
+  $("#count").textContent = "Cargando catálogo…";
+  fetch(CONFIG.hojaCSV + (CONFIG.hojaCSV.includes("?") ? "&" : "?") + "t=" + Date.now())
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => { const l = fromCSV(t); if (!l.length) throw new Error("vacía"); boot(l, ""); })
+    .catch(() => boot(PRODUCTOS, "No se pudo leer la planilla: se muestra la última copia"));
+} else boot(PRODUCTOS, "");
+}
+</script>
+</body>
+</html>
